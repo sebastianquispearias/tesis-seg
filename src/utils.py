@@ -44,6 +44,18 @@ def clone_model_weights(student, teacher):
 
 
 @torch.no_grad()
-def update_ema(student, teacher, ema_decay: float = 0.99):
+def update_ema(student, teacher, ema_decay: float = 0.99, copy_buffers: bool = False):
+    """Update the teacher as an exponential moving average of the student.
+
+    The learnable parameters always follow the moving average. The buffers, which hold the BatchNorm
+    running mean and variance, are not parameters: with ``copy_buffers=False`` the teacher keeps the
+    buffers it was created with, so a teacher evaluated in ``eval()`` mode normalises its activations
+    with statistics that never saw the training data. With ``copy_buffers=True`` the buffers are copied
+    from the student after every step, which is what a standard Mean Teacher does. The default keeps
+    the earlier behaviour so that existing runs remain reproducible.
+    """
     for ps, pt in zip(student.parameters(), teacher.parameters()):
         pt.data.mul_(ema_decay).add_(ps.data, alpha=1.0 - ema_decay)
+    if copy_buffers:
+        for bs, bt in zip(student.buffers(), teacher.buffers()):
+            bt.data.copy_(bs.data)

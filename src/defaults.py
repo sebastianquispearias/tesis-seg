@@ -54,6 +54,7 @@ DEFAULT_CONFIG = {
     "lambda_u": 0.05,
     "tau": 0.95,
     "ema_decay": 0.99,
+    "ema_copy_buffers": False,
     "semi_start_epoch": 30,
     "semi_warmup_epochs": 20,
     "ssl_method": "pseudo_label",  # "pseudo_label" or "mean_teacher"
@@ -149,6 +150,7 @@ def summarize_config(cfg: dict) -> str:
         "lambda_u",
         "tau",
         "ema_decay",
+        "ema_copy_buffers",
         "semi_start_epoch",
         "semi_warmup_epochs",
         "ssl_method",

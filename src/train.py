@@ -351,7 +351,8 @@ def run_one_epoch(
                 if is_cps and optimizer_B is not None:
                     optimizer_B.step()
                 if use_semi and not is_cps:
-                    update_ema(model, teacher, ema_decay=cfg.get("ema_decay", 0.99))
+                    update_ema(model, teacher, ema_decay=cfg.get("ema_decay", 0.99),
+                               copy_buffers=bool(cfg.get("ema_copy_buffers", False)))
 
         # Inline dice / IoU from supervised predictions
         with torch.no_grad():
